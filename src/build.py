@@ -2,13 +2,11 @@
 
 Each file in src/pages/ holds a small header (title/desc), a line with ---, then
 the page body. This script wraps every body in the shared header, footer and
-navigation, adds width/height to images (prevents layout jumps), and writes the
-finished pages to the repository root.
+navigation, and writes the finished pages to the repository root.
 
 Usage:  python3 src/build.py
 """
 import json, pathlib, re
-from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "src" / "pages"
@@ -30,21 +28,6 @@ SCHEMA = json.dumps({
     ],
 }, indent=1)
 
-_sizes = {}
-def add_img_sizes(html):
-    def fix(m):
-        tag = m.group(0)
-        if " width=" in tag:
-            return tag
-        src = re.search(r'src="(assets/img/[^"]+)"', tag)
-        if not src:
-            return tag
-        path = ROOT / src.group(1)
-        if path not in _sizes:
-            _sizes[path] = Image.open(path).size
-        w, h = _sizes[path]
-        return tag[:-1].rstrip() + f' width="{w}" height="{h}">'
-    return re.sub(r"<img\b[^>]*>", fix, html)
 
 SWITCH = {"daycare.html", "primary-school.html"}
 def branch_switch(fname):
@@ -179,5 +162,5 @@ for part in sorted(PARTS.glob("*.html")):
     raw = part.read_text()
     meta, body = raw.split("\n---\n", 1)
     m = dict(line.split(": ", 1) for line in meta.strip().splitlines())
-    (ROOT / part.name).write_text(add_img_sizes(page(part.name, m["title"], m["desc"], body.rstrip())))
+    (ROOT / part.name).write_text(page(part.name, m["title"], m["desc"], body.rstrip()))
     print("built", part.name)
