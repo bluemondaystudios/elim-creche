@@ -20,7 +20,7 @@ assets/img/          optimised photos, logo (logo.png / logo-white.png), favicon
 ```
 
 ## Editing
-Edit a file in `src/pages/`, then run `python3 src/build.py` (needs Pillow: `pip install pillow`).
+Edit a file in `src/pages/`, then run `python3 src/build.py`.
 The header, footer, menu, branch switcher and Google structured data live in `src/build.py`, so a phone number only has to be changed in one place there (plus the page text and `assets/js/main.js` for the WhatsApp number).
 
 ## Run / deploy
